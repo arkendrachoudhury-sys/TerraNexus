@@ -6,6 +6,7 @@
 
 - [ ] Criteria are explicit and met.
 - [ ] Existing functionality is preserved.
+- [ ] This PR is scoped to a feature branch and is ready for independent review.
 
 ## Verification
 
@@ -19,6 +20,7 @@
       applicable.
 - [ ] Synthetic/demo data is clearly labeled.
 - [ ] No unimplemented capability is represented as working.
+- [ ] An independent human reviewer will approve before merge; no agent self-merge.
 
 ## Risks and follow-up
 

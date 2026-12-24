@@ -28,10 +28,17 @@
 
 After the repository exists and account permissions are verified, enable
 available secret scanning and push protection, Dependabot alerts/updates,
-dependency review and branch protection/rulesets for `main` (PR review and
-required checks where plan and ownership allow). These controls require GitHub
-configuration; this local document and CI files do not enable account-level
-settings.
+dependency review and branch protection/rulesets for `main`. Require at least
+one independent PR approval, resolved conversations, and the backend,
+frontend, secret-scan and dependency-review checks. Block force pushes and
+deletion and do not permit routine agent bypasses. See
+[`.github/BRANCH_PROTECTION.md`](../.github/BRANCH_PROTECTION.md) for the
+settings checklist.
+
+Committed workflows and policy documents do not activate account-level
+settings. Verify the controls in GitHub after configuring them. Do not claim a
+branch is protected or an agent integration is authorized without live
+confirmation.
 
 ## Data handling
 

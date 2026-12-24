@@ -23,6 +23,9 @@ changes.
 Use the pull request template. Describe scope, acceptance criteria, tests,
 data/provenance implications, known limitations and any migration/configuration
 impact. Never include secret values in issues, logs, screenshots or PR text.
+Copilot Agent and Jules work independently on feature branches and submit PRs
+to `main`; neither agent may self-approve, bypass checks or merge. Follow the
+shared process in [docs/AI_AGENT_WORKFLOW.md](docs/AI_AGENT_WORKFLOW.md).
 
 ## Local checks
 

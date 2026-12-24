@@ -20,4 +20,9 @@ body:
     id: science
     attributes:
       label: Scientific and data considerations
-      description: Explain validation, uncertainty, CRS, licensing and provenance requirements where applicable.
+      description: Explain validation, uncertainty, CRS, licensing and provenance requirements where applicable. Clearly identify synthetic/demo data.
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification and failure behavior
+      description: Describe expected tests, unsupported cases, validation evidence and user-visible errors.
