@@ -2,8 +2,11 @@
 
 ## Preserved project environments
 
-The remote-sensing dependencies use a dedicated Conda prefix at root-level
-`.venv-remote-sensing` built with Python 3.11.9. The existing
+The remote-sensing dependencies use a dedicated Conda prefix at
+`%LOCALAPPDATA%\<workspace-folder>\remote-sensing-py311` built with Python
+3.11.9. Keeping the environment in the short user-local path avoids Windows
+MAX_PATH failures in deeply nested JupyterLab assets without changing the
+system-wide long-path setting. The existing
 `backend/.venv` is a separate FastAPI environment and is not modified by the
 remote-sensing scripts. Python 3.14 is not used.
 
@@ -25,7 +28,7 @@ From PowerShell at the repository root:
 ```
 
 The script checks for Python 3.11.9 and Conda/Micromamba, creates
-`.venv-remote-sensing` only if it does not exist, installs the pinned locks,
+user-local environment only if it does not exist, installs the pinned locks,
 installs the local package without changing dependencies, and registers the
 `terranexus-remote-sensing-py311` Jupyter kernel. If an existing environment or
 kernel points to a different interpreter, it stops without replacing it.

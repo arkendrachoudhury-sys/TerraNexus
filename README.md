@@ -139,10 +139,11 @@ Change all credentials in `.env` before using this outside a local development m
 
 ## Remote-sensing environment
 
-The scientific dependencies use a dedicated Conda environment at
-`.venv-remote-sensing` with Python 3.11.9. The existing `backend/.venv`
-remains the API environment. From PowerShell, create the remote-sensing
-environment from the pinned Windows locks and register its Jupyter kernel:
+The scientific dependencies use a dedicated Conda environment under
+`%LOCALAPPDATA%\<workspace-folder>\remote-sensing-py311` with Python 3.11.9.
+The existing `backend/.venv` remains the API environment. From PowerShell,
+create the remote-sensing environment from the pinned Windows locks and
+register its Jupyter kernel:
 
 ```powershell
 .\scripts\remote_sensing\setup.ps1

@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $projectRoot = Join-Path $repoRoot "analysis\remote_sensing"
-$environmentRoot = Join-Path $repoRoot ".venv-remote-sensing"
+$environmentRoot = Get-RemoteSensingEnvironmentRoot -RepositoryRoot $repoRoot
 $environmentFile = Join-Path $projectRoot "conda-environment.yml"
 $condaLock = Join-Path $projectRoot "conda-lock-win-64.txt"
 $pipLock = Join-Path $projectRoot "requirements-pip-win-py311.txt"

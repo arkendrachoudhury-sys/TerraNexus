@@ -1,5 +1,15 @@
 $ErrorActionPreference = "Stop"
 
+function Get-RemoteSensingEnvironmentRoot {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$RepositoryRoot
+    )
+
+    $workspaceName = Split-Path -Leaf $RepositoryRoot
+    return Join-Path (Join-Path $env:LOCALAPPDATA $workspaceName) "remote-sensing-py311"
+}
+
 function Get-RemoteSensingCondaExecutable {
     $micromamba = Get-Command micromamba -ErrorAction SilentlyContinue
     if ($micromamba) {
@@ -27,7 +37,7 @@ function Invoke-RemoteSensingEnvironment {
         [string[]]$CommandArguments
     )
 
-    $environmentRoot = Join-Path $RepositoryRoot ".venv-remote-sensing"
+    $environmentRoot = Get-RemoteSensingEnvironmentRoot -RepositoryRoot $RepositoryRoot
     if (-not (Test-Path (Join-Path $environmentRoot "conda-meta\history"))) {
         throw "Conda environment not found at $environmentRoot. Run the remote-sensing setup task first."
     }
