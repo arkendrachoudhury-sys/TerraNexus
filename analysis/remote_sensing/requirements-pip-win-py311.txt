@@ -1240,9 +1240,9 @@ geojson-pydantic==2.2.0 \
     --hash=sha256:5048d9519510ccaa7d1c1e6d8c04d790c59a365221a565288e03ec5ccae61f20 \
     --hash=sha256:d9c28d672a754b8dcda27b4192aa9ef9638c373a8e960baa8dcf907a0c8b897c
     # via titiler-core
-geopandas==1.1.4 \
-    --hash=sha256:06f2890a07e1a239047daa14b486a7c6ae5ce82dcf7405e13c46bf31f5d0dd66 \
-    --hash=sha256:1a0c459cbdb1537cd154dafe6174be20d1760844b7f1c967dc8520b180f2e773
+geopandas==1.2.1 \
+    --hash=sha256:5a9504f96b645394b16c6c993349fc398eda8357f2b411af8bb09ee1e9d1c9f0 \
+    --hash=sha256:777f8925eae4c6203e9757ad8bdc45c3aba54a8ca1fcb61e9a977a55547bd38c
     # via
     #   terranexus-remote-sensing (analysis/remote_sensing/pyproject.toml)
     #   torchgeo
