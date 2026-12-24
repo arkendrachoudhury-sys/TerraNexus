@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose a scoped TerraNexus capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and user need
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Proposed acceptance criteria
+      description: Include inputs, outputs, data sources and failure behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: science
+    attributes:
+      label: Scientific and data considerations
+      description: Explain validation, uncertainty, CRS, licensing and provenance requirements where applicable.

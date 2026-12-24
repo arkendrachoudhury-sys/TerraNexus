@@ -1,0 +1,28 @@
+stages:
+  - validate
+  - test
+
+frontend-check:
+  stage: validate
+  image: node:20
+  script:
+    - cd frontend
+    - npm ci
+    - npm run lint
+    - npm run test
+    - npm run build
+  rules:
+    - exists:
+        - frontend/package.json
+
+backend-check:
+  stage: validate
+  image: python:3.11
+  script:
+    - cd backend
+    - pip install -e ".[dev]"
+    - ruff check .
+    - pytest
+  rules:
+    - exists:
+        - backend/pyproject.toml

@@ -1,0 +1,133 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TerraNexus: Start PostGIS",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "up", "-d", "--wait", "db"],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Stop PostGIS",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "stop", "db"],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Check Database",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "compose", "exec", "-T", "db", "psql", "-v", "ON_ERROR_STOP=1",
+        "-U", "terranexus", "-d", "terranexus", "-c",
+        "SELECT PostGIS_Full_Version(); SELECT ST_AsText(ST_SetSRID(ST_Point(0, 0), 4326));"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Initialize Spatial Extensions",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "compose", "exec", "-T", "db", "psql", "-v", "ON_ERROR_STOP=1",
+        "-U", "terranexus", "-d", "terranexus", "-c",
+        "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS postgis_topology; SELECT PostGIS_Full_Version();"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: View Database Logs",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "logs", "--follow", "db"],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Setup Remote Sensing Environment",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        "${workspaceFolder}\\scripts\\remote_sensing\\setup.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Verify Remote Sensing Environment",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        "${workspaceFolder}\\scripts\\remote_sensing\\verify_environment.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Verify GDAL",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        "${workspaceFolder}\\scripts\\remote_sensing\\verify_environment.ps1",
+        "-Component", "gdal"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Verify Rasterio",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        "${workspaceFolder}\\scripts\\remote_sensing\\verify_rasterio.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Launch JupyterLab",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        "${workspaceFolder}\\scripts\\remote_sensing\\launch_jupyterlab.ps1"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "TerraNexus: Run Remote Sensing Tests",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        "${workspaceFolder}\\scripts\\remote_sensing\\run_tests.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Run Remote Sensing Quality Checks",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        "${workspaceFolder}\\scripts\\remote_sensing\\run_quality_checks.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TerraNexus: Test PostGIS Connection",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        "${workspaceFolder}\\scripts\\remote_sensing\\test_postgis.ps1"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "type": "Feature",
+  "stac_version": "1.0.0",
+  "id": "synthetic-fixture-not-observation",
+  "properties": {
+    "datetime": "2020-01-01T00:00:00Z",
+    "title": "Synthetic STAC parser fixture; not a satellite observation",
+    "license": "proprietary",
+    "eo:cloud_cover": 8.5
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]]
+  },
+  "bbox": [0, 0, 1, 1],
+  "links": [],
+  "assets": {
+    "B04": {
+      "href": "https://assets.example.invalid/synthetic.tif?sig=never-log-this",
+      "type": "image/tiff; application=geotiff",
+      "roles": ["data"],
+      "title": "Synthetic parser fixture"
+    }
+  },
+  "collection": "synthetic-test-collection"
+}
