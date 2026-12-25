@@ -27,7 +27,7 @@ describe('TerraNexus application shell', () => {
     );
 
     expect(screen.getByText('Earth intelligence, connected.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Map workspace preview')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Map workspace preview')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('API ONLINE')).toBeInTheDocument());
   });
 
@@ -61,7 +61,7 @@ describe('TerraNexus application shell', () => {
     expect(screen.getByRole('heading', { name: 'Climate Intelligence' })).toBeInTheDocument();
   });
 
-  it('opens the 2D GIS workspace from overview navigation', () => {
+  it('opens the 2D GIS workspace from overview navigation', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ status: 'ok', service: 'terranexus-api' }),
@@ -74,6 +74,22 @@ describe('TerraNexus application shell', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Open GIS workspace' }));
-    expect(screen.getByLabelText('Map workspace preview')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Map workspace preview')).toBeInTheDocument();
+  });
+
+  it('opens the GIS Project Maker from research project navigation', () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ status: 'ok', service: 'terranexus-api' }),
+    }));
+
+    render(
+      <ThemeProvider theme={theme}>
+        <App />
+      </ThemeProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Research Projects' }));
+    expect(screen.getByRole('heading', { name: 'GIS Project Maker' })).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   AppBar, Box, Chip, Drawer, IconButton, InputAdornment, List, ListItemButton,
   ListItemIcon, ListItemText, TextField, Toolbar, Tooltip, Typography,
@@ -9,8 +9,11 @@ import {
   Globe2, Layers3, LayoutDashboard, Menu, Search, Settings, Sprout,
   Workflow, Zap, Satellite, Waves, Landmark,
 } from 'lucide-react';
-import MapWorkspace from './components/MapWorkspace';
 import ApiKeySettings from './features/settings/api-keys/ApiKeySettings';
+import GISProjectMaker from './features/projects/GISProjectMaker';
+import type { GISProject } from './features/projects/project';
+
+const MapWorkspace = lazy(() => import('./components/MapWorkspace'));
 
 const expandedDrawerWidth = 252;
 const collapsedDrawerWidth = 76;
@@ -47,13 +50,14 @@ const navSections = [
   },
 ] as const;
 
-const implementedViews = new Set(['Overview', '2D GIS Workspace', 'Settings']);
+const implementedViews = new Set(['Overview', '2D GIS Workspace', 'Research Projects', 'Settings']);
 
 export default function App() {
   const [selected, setSelected] = useState('Overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [apiStatus, setApiStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+  const [activeProject, setActiveProject] = useState<GISProject | null>(null);
   const drawerWidth = desktopCollapsed ? collapsedDrawerWidth : expandedDrawerWidth;
 
   useEffect(() => {
@@ -190,21 +194,36 @@ export default function App() {
             <Typography variant="h4">Earth intelligence, connected.</Typography>
             <Typography color="text.secondary" sx={{ mt: .7 }}>Map-first workspace for geospatial datasets and environmental applications.</Typography>
           </Box>
-          <Button variant="contained" disableElevation onClick={() => setSelected('2D GIS Workspace')}>Open GIS workspace</Button>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+            <Button variant="outlined" onClick={() => setSelected('Research Projects')}>Create GIS project</Button>
+            <Button variant="contained" disableElevation onClick={() => setSelected('2D GIS Workspace')}>Open GIS workspace</Button>
+          </Stack>
         </Stack>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 2, mb: 2 }}>
           {[['Data catalogue','Connect STAC and user datasets'],['Analysis jobs','Track reproducible processing'],['Research projects','Organize study areas and outputs']].map(([title, desc]) => (
             <Card key={title} sx={{ bgcolor: '#101E31', border: '1px solid', borderColor: 'divider', boxShadow: 'none', borderRadius: 2 }}><CardContent sx={{ p: 2.25 }}><Typography color="text.secondary" variant="caption">{title.toUpperCase()}</Typography><Typography variant="h6" sx={{ mt: 1, fontSize: 17 }}>{title}</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{desc}</Typography></CardContent></Card>
           ))}
         </Box>
-        <MapWorkspace />
+        <Suspense fallback={<Typography color="text.secondary">Loading the GIS visualizer...</Typography>}>
+          <MapWorkspace project={activeProject} />
+        </Suspense>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>Starter interface. No live imagery or scientific results are implied by this screen.</Typography>
           </>
         )}
         {selected === '2D GIS Workspace' && (
           <Box sx={{ height: 'calc(100vh - 116px)', minHeight: 560 }}>
-            <MapWorkspace />
+            <Suspense fallback={<Typography color="text.secondary">Loading the GIS visualizer...</Typography>}>
+              <MapWorkspace project={activeProject} />
+            </Suspense>
           </Box>
+        )}
+        {selected === 'Research Projects' && (
+          <GISProjectMaker
+            onOpenProject={(project) => {
+              setActiveProject(project);
+              setSelected('2D GIS Workspace');
+            }}
+          />
         )}
         {selected === 'Settings' && (
           <ApiKeySettings />

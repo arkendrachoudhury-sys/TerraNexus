@@ -60,7 +60,7 @@ def capabilities() -> dict[str, object]:
         "platform": "TerraNexus",
         "status": "foundation",
         "capabilities": {
-            "map_workspace": "frontend preview",
+            "map_workspace": "frontend local GeoJSON viewer; browser-only, not server-backed",
             "stac_catalogue": "planned",
             "raster_processing": "planned",
             "vector_processing": "planned",
