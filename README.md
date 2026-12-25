@@ -12,6 +12,16 @@ The verified implementation state and next milestone are tracked in
 architecture and scientific integrity requirements are described in
 [docs/MASTER_DEVELOPMENT_PLAN.md](docs/MASTER_DEVELOPMENT_PLAN.md).
 
+## Browser GIS tools
+
+The GIS Visualizer can render a local RFC 7946 GeoJSON FeatureCollection and
+provides feature inspection, basemap/layer visibility and opacity, a study-area
+extent view, and approximate great-circle distance measurement. The GIS
+Project Maker stores project names, descriptions and WGS 84 bounding boxes in
+the current browser's local storage. Neither tool uploads data or persists
+projects to the API. Supported formats and limitations are documented in
+[docs/GIS_BROWSER_WORKFLOWS.md](docs/GIS_BROWSER_WORKFLOWS.md).
+
 ## Repository security
 
 Keep the repository private until its owner explicitly approves public

@@ -14,7 +14,11 @@ def test_health():
 def test_capabilities_are_honest():
     response = client.get("/api/v1/capabilities")
     assert response.status_code == 200
-    assert response.json()["capabilities"]["stac_catalogue"] == "planned"
+    capabilities = response.json()["capabilities"]
+    assert capabilities["map_workspace"] == (
+        "frontend local GeoJSON viewer; browser-only, not server-backed"
+    )
+    assert capabilities["stac_catalogue"] == "planned"
 
 
 def test_ready_reports_database_error_without_exposing_configuration(monkeypatch):
