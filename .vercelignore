@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+backend/.venv
+analysis/remote_sensing
+data
+node_modules
+frontend/node_modules
+dist
+frontend/dist
+.env
+.env.*
+*.log
