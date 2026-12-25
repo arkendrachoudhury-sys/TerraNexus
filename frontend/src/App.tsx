@@ -58,7 +58,7 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:8000'}/health`, {
+    fetch(`${import.meta.env.VITE_API_URL ?? ''}/health`, {
       signal: controller.signal,
     })
       .then((response) => {

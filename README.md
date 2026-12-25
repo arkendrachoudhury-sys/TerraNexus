@@ -72,6 +72,9 @@ Default local endpoints:
 - MinIO console: http://localhost:9001
 - PostgreSQL: localhost:5432
 
+For Vercel and external hosting configuration, see
+[docs/deployment/VERCEL_DEPLOYMENT.md](docs/deployment/VERCEL_DEPLOYMENT.md).
+
 The recommended local stack is Docker Compose:
 
 ```bash
