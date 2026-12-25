@@ -1,5 +1,6 @@
 from collections.abc import Generator
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -12,6 +13,9 @@ class Settings(BaseSettings):
     jwt_secret: str = ""
     credential_master_key: str = ""
     credential_key_id: str = "default"
+    openeo_timeout_seconds: float = Field(default=15, gt=0, le=120)
+    openeo_allowed_hosts: str = ""
+    openeo_oidc_redirect_uri: str = ""
     model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
 
 

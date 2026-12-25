@@ -74,6 +74,8 @@ Default local endpoints:
 
 For Vercel and external hosting configuration, see
 [docs/deployment/VERCEL_DEPLOYMENT.md](docs/deployment/VERCEL_DEPLOYMENT.md).
+For openEO provider setup, authentication and supported outputs, see
+[docs/OPENEO_PROVIDER.md](docs/OPENEO_PROVIDER.md).
 
 The recommended local stack is Docker Compose:
 

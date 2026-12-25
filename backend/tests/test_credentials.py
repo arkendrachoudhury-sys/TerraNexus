@@ -54,7 +54,7 @@ def test_credential_service_isolated_by_owner(db_session, monkeypatch):
     owner = principal()
     credential = service.create(owner, "copernicus", "provider-secret-123", ["read"])
 
-    assert credential.key_reference == "...-123"
+    assert credential.key_reference == "********"
     assert credential.encrypted_payload != "provider-secret-123"
     assert credential.user_id == "user-1"
     assert credential.tenant_id == "tenant-1"
@@ -84,7 +84,7 @@ def test_rotate_replaces_ciphertext_and_masked_identifier(db_session, monkeypatc
     updated = service.update(owner, credential.id, "new-secret-value", None, None)
 
     assert updated.encrypted_payload != old_payload
-    assert updated.key_reference == "...alue"
+    assert updated.key_reference == "********"
     assert updated.rotated_at is not None
 
 
