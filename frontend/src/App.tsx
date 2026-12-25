@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   AppBar, Box, Chip, Drawer, IconButton, InputAdornment, List, ListItemButton,
   ListItemIcon, ListItemText, TextField, Toolbar, Tooltip, Typography,
@@ -11,6 +11,9 @@ import {
 } from 'lucide-react';
 import MapWorkspace from './components/MapWorkspace';
 import ApiKeySettings from './features/settings/api-keys/ApiKeySettings';
+import type { OpenEORasterLayer } from './features/openeo/openeo';
+
+const OpenEOProviderWorkspace = lazy(() => import('./features/openeo/OpenEOProviderWorkspace'));
 
 const expandedDrawerWidth = 252;
 const collapsedDrawerWidth = 76;
@@ -47,14 +50,30 @@ const navSections = [
   },
 ] as const;
 
-const implementedViews = new Set(['Overview', '2D GIS Workspace', 'Settings']);
+const implementedViews = new Set(['Overview', '2D GIS Workspace', 'Data Catalogue', 'Settings']);
 
 export default function App() {
   const [selected, setSelected] = useState('Overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [apiStatus, setApiStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+  const [openeoRasterLayers, setOpeneoRasterLayers] = useState<OpenEORasterLayer[]>([]);
   const drawerWidth = desktopCollapsed ? collapsedDrawerWidth : expandedDrawerWidth;
+
+  const addOpenEORasterLayer = (layer: OpenEORasterLayer) => {
+    setOpeneoRasterLayers((current) => [
+      ...current.filter((item) => item.id !== layer.id),
+      { ...layer, visible: true },
+    ]);
+  };
+  const toggleOpenEORasterLayer = (layerId: string) => {
+    setOpeneoRasterLayers((current) => current.map((layer) => (
+      layer.id === layerId ? { ...layer, visible: !layer.visible } : layer
+    )));
+  };
+  const removeOpenEORasterLayer = (layerId: string) => {
+    setOpeneoRasterLayers((current) => current.filter((layer) => layer.id !== layerId));
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -197,14 +216,27 @@ export default function App() {
             <Card key={title} sx={{ bgcolor: '#101E31', border: '1px solid', borderColor: 'divider', boxShadow: 'none', borderRadius: 2 }}><CardContent sx={{ p: 2.25 }}><Typography color="text.secondary" variant="caption">{title.toUpperCase()}</Typography><Typography variant="h6" sx={{ mt: 1, fontSize: 17 }}>{title}</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{desc}</Typography></CardContent></Card>
           ))}
         </Box>
-        <MapWorkspace />
+        <MapWorkspace
+          rasterLayers={openeoRasterLayers}
+          onToggleRasterLayer={toggleOpenEORasterLayer}
+          onRemoveRasterLayer={removeOpenEORasterLayer}
+        />
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>Starter interface. No live imagery or scientific results are implied by this screen.</Typography>
           </>
         )}
         {selected === '2D GIS Workspace' && (
           <Box sx={{ height: 'calc(100vh - 116px)', minHeight: 560 }}>
-            <MapWorkspace />
+            <MapWorkspace
+              rasterLayers={openeoRasterLayers}
+              onToggleRasterLayer={toggleOpenEORasterLayer}
+              onRemoveRasterLayer={removeOpenEORasterLayer}
+            />
           </Box>
+        )}
+        {selected === 'Data Catalogue' && (
+          <Suspense fallback={<Typography color="text.secondary">Loading provider workspace...</Typography>}>
+            <OpenEOProviderWorkspace onAddRasterLayer={addOpenEORasterLayer} />
+          </Suspense>
         )}
         {selected === 'Settings' && (
           <ApiKeySettings />

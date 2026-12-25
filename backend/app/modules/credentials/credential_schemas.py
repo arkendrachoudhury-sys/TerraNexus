@@ -28,3 +28,9 @@ class CredentialResponse(BaseModel):
     updated_at: datetime
     rotated_at: datetime | None
     last_used_at: datetime | None
+
+
+class CredentialTestResponse(BaseModel):
+    verification_status: str
+    verified_at: datetime | None
+    message: str

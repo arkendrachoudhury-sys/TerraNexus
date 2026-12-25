@@ -1,10 +1,13 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import settings
 from app.modules.credentials.credential_router import router as credentials_router
+from app.modules.openeo.openeo_client import OpenEOBackendError
+from app.modules.openeo.openeo_router import router as openeo_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -21,6 +24,19 @@ app.add_middleware(
 )
 
 app.include_router(credentials_router)
+app.include_router(openeo_router)
+
+
+@app.exception_handler(OpenEOBackendError)
+def handle_openeo_backend_error(
+    request: Request,
+    exc: OpenEOBackendError,
+) -> JSONResponse:
+    del request
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"code": exc.code, "detail": exc.message},
+    )
 
 
 @app.get("/health", tags=["system"])
@@ -61,10 +77,12 @@ def capabilities() -> dict[str, object]:
         "status": "foundation",
         "capabilities": {
             "map_workspace": "frontend preview",
+            "openeo_provider": "openEO API provider with authenticated discovery and batch processing",
             "stac_catalogue": "planned",
             "raster_processing": "planned",
             "vector_processing": "planned",
             "analysis_jobs": "planned",
+            "openeo_batch_jobs": "provider-backed remote batch processing",
         },
         "notice": "Planned capabilities are not yet implemented.",
     }

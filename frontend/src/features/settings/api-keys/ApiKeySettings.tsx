@@ -32,6 +32,8 @@ export default function ApiKeySettings() {
   const [provider, setProvider] = useState('');
   const [secret, setSecret] = useState('');
   const [error, setError] = useState('');
+  const [verifiedIds, setVerifiedIds] = useState<Set<string>>(new Set());
+  const [testingId, setTestingId] = useState('');
 
   const authHeaders = useCallback((): HeadersInit => {
     const token = sessionStorage.getItem('terranexus_access_token');
@@ -98,13 +100,47 @@ export default function ApiKeySettings() {
     }
   };
 
+  const testCredential = async (credential: Credential) => {
+    setError('');
+    setTestingId(credential.id);
+    try {
+      const response = await fetch(`${API_URL}/api/v1/credentials/${credential.id}/test`, {
+        method: 'POST',
+        headers: authHeaders(),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(body?.detail ?? `Credential verification failed (${response.status})`);
+      }
+      if (body?.verification_status !== 'verified') {
+        throw new Error('The provider did not return a verified connection status.');
+      }
+      setVerifiedIds((current) => new Set(current).add(credential.id));
+    } catch (caught) {
+      setVerifiedIds((current) => {
+        const next = new Set(current);
+        next.delete(credential.id);
+        return next;
+      });
+      setError(caught instanceof Error ? caught.message : 'Credential verification failed');
+    } finally {
+      setTestingId('');
+    }
+  };
+
+  const closeDialog = () => {
+    setOpen(false);
+    setSecret('');
+    setProvider('');
+  };
+
   return (
     <Box>
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
         <Box>
           <Typography variant="h5">API keys</Typography>
           <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            Store provider credentials privately for your user account.
+            Secrets are encrypted at rest and never returned or displayed again.
           </Typography>
         </Box>
         <Button
@@ -126,10 +162,17 @@ export default function ApiKeySettings() {
               <Box sx={{ flex: 1 }}>
                 <Typography fontWeight={700}>{credential.provider}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {credential.key_reference}
+                  ******** · {verifiedIds.has(credential.id) ? 'connection verified' : 'saved, not verified'}
                 </Typography>
               </Box>
-              <Chip size="small" label={credential.status} />
+              <Chip size="small" label={credential.status === 'active' ? 'saved' : credential.status} />
+              <Button
+                size="small"
+                onClick={() => void testCredential(credential)}
+                disabled={testingId === credential.id}
+              >
+                {testingId === credential.id ? 'Testing...' : 'Test connection'}
+              </Button>
               <Button
                 color="error"
                 size="small"
@@ -146,7 +189,7 @@ export default function ApiKeySettings() {
         )}
       </Stack>
 
-      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
+      <Dialog open={open} onClose={closeDialog} fullWidth maxWidth="sm">
         <DialogTitle>Add provider credential</DialogTitle>
         <DialogContent sx={{ pt: '12px !important' }}>
           <Stack spacing={2}>
@@ -168,7 +211,7 @@ export default function ApiKeySettings() {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => { setOpen(false); setSecret(''); }}>Cancel</Button>
+          <Button onClick={closeDialog}>Cancel</Button>
           <Button variant="contained" onClick={() => void saveCredential()} disabled={!provider || secret.length < 8}>
             Save securely
           </Button>

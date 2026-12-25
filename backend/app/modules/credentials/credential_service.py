@@ -39,11 +39,13 @@ class CredentialService:
         provider: str,
         secret: str,
         permissions: list[str],
+        *,
+        commit: bool = True,
     ) -> UserCredential:
         require_role(principal)
         provider = validate_provider(provider)
         permissions = validate_permissions(permissions)
-        if secret.strip() != secret or len(secret) > 4096:
+        if secret.strip() != secret or len(secret) > 16384:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Credential secret is invalid",
@@ -77,8 +79,53 @@ class CredentialService:
             action="created",
             credential_id=credential.id,
         )
-        self.db.commit()
-        self.db.refresh(credential)
+        if commit:
+            self.db.commit()
+            self.db.refresh(credential)
+        return credential
+
+    def decrypt_owned(self, principal: Principal, credential: UserCredential) -> str:
+        require_role(principal)
+        require_owner(principal, credential)
+        if credential.status != "active":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Credential is not active",
+            )
+        return self.encryption.decrypt(
+            credential.encrypted_payload,
+            credential.encrypted_dek,
+            self._aad(principal, credential.provider),
+        )
+
+    def replace_secret(
+        self,
+        principal: Principal,
+        credential: UserCredential,
+        secret: str,
+        *,
+        commit: bool = True,
+    ) -> UserCredential:
+        require_role(principal)
+        require_owner(principal, credential)
+        if not secret or secret.strip() != secret or len(secret) > 16384:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Credential secret is invalid",
+            )
+        payload, encrypted_dek, _ = self.encryption.encrypt(
+            secret,
+            self._aad(principal, credential.provider),
+        )
+        credential.encrypted_payload = payload
+        credential.encrypted_dek = encrypted_dek
+        credential.key_reference = self._key_reference(secret)
+        credential.key_id = settings.credential_key_id
+        credential.rotated_at = datetime.now(UTC)
+        credential.updated_at = datetime.now(UTC)
+        if commit:
+            self.db.commit()
+            self.db.refresh(credential)
         return credential
 
     def update(
@@ -166,5 +213,5 @@ class CredentialService:
 
     @staticmethod
     def _key_reference(secret: str) -> str:
-        visible = secret[-4:] if len(secret) >= 4 else secret
-        return f"...{visible}"
+        del secret
+        return "********"

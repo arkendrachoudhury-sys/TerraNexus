@@ -7,6 +7,7 @@ import {
 import {
   Compass, Crosshair, Layers3, Map as MapIcon, Ruler, X,
 } from 'lucide-react';
+import { isSafeXYZTileUrl, OpenEORasterLayer } from '../features/openeo/openeo';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 type BasemapId = 'light' | 'street' | 'mono';
@@ -50,29 +51,77 @@ const basemaps: Record<BasemapId, { label: string; style: string | StyleSpecific
   },
 };
 
-export default function MapWorkspace() {
+type Props = {
+  rasterLayers?: OpenEORasterLayer[];
+  onToggleRasterLayer?: (layerId: string) => void;
+  onRemoveRasterLayer?: (layerId: string) => void;
+};
+
+function applyBasemapState(map: Map, visible: boolean, opacity: number) {
+  map.getStyle()?.layers.forEach((layer) => {
+    if (layer.id.startsWith('openeo-raster-')) return;
+    map.setLayoutProperty(layer.id, 'visibility', visible ? 'visible' : 'none');
+    if (layer.type === 'raster') {
+      map.setPaintProperty(layer.id, 'raster-opacity', opacity / 100);
+    }
+  });
+}
+
+function syncRasterLayers(map: Map, layers: OpenEORasterLayer[], previousIds: Set<string>) {
+  for (const id of previousIds) {
+    const layerId = `openeo-raster-${id}`;
+    const sourceId = `openeo-source-${id}`;
+    if (map.getLayer(layerId)) map.removeLayer(layerId);
+    if (map.getSource(sourceId)) map.removeSource(sourceId);
+  }
+  previousIds.clear();
+
+  for (const layer of layers) {
+    if (!isSafeXYZTileUrl(layer.tiles)) continue;
+    const safeId = layer.id.replace(/[^A-Za-z0-9_-]/g, '_');
+    if (!safeId) continue;
+    const layerId = `openeo-raster-${safeId}`;
+    const sourceId = `openeo-source-${safeId}`;
+    map.addSource(sourceId, {
+      type: 'raster',
+      tiles: [layer.tiles],
+      tileSize: 256,
+      attribution: `openEO · ${layer.name}`,
+    });
+    map.addLayer({
+      id: layerId,
+      type: 'raster',
+      source: sourceId,
+      layout: { visibility: layer.visible ? 'visible' : 'none' },
+    });
+    previousIds.add(safeId);
+  }
+}
+
+export default function MapWorkspace({
+  rasterLayers = [],
+  onToggleRasterLayer,
+  onRemoveRasterLayer,
+}: Props) {
   const container = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<Map | null>(null);
+  const rasterLayersRef = useRef(rasterLayers);
+  const rasterLayerIdsRef = useRef(new Set<string>());
+  const basemapStateRef = useRef({ basemapVisible: true, opacity: 100 });
   const [basemap, setBasemap] = useState<BasemapId>('street');
   const [basemapVisible, setBasemapVisible] = useState(true);
   const [opacity, setOpacity] = useState(100);
   const [coordinate, setCoordinate] = useState('72.8777, 19.0760');
   const [layersOpen, setLayersOpen] = useState(true);
 
-  const applyBasemapState = (map: Map) => {
-    map.getStyle()?.layers.forEach((layer) => {
-      map.setLayoutProperty(layer.id, 'visibility', basemapVisible ? 'visible' : 'none');
-      if (layer.type === 'raster') {
-        map.setPaintProperty(layer.id, 'raster-opacity', opacity / 100);
-      }
-    });
-  };
+  rasterLayersRef.current = rasterLayers;
+  basemapStateRef.current = { basemapVisible, opacity };
 
   useEffect(() => {
     if (!container.current || mapRef.current) return;
     const map = new maplibregl.Map({
       container: container.current,
-      style: basemaps[basemap].style,
+      style: basemaps.street.style,
       center: [72.8777, 19.0760],
       zoom: 7.2,
       attributionControl: { compact: false },
@@ -80,7 +129,14 @@ export default function MapWorkspace() {
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     map.on('mousemove', (event) => setCoordinate(`${event.lngLat.lng.toFixed(5)}, ${event.lngLat.lat.toFixed(5)}`));
-    map.on('load', () => applyBasemapState(map));
+    map.on('load', () => {
+      applyBasemapState(
+        map,
+        basemapStateRef.current.basemapVisible,
+        basemapStateRef.current.opacity,
+      );
+      syncRasterLayers(map, rasterLayersRef.current, rasterLayerIdsRef.current);
+    });
     mapRef.current = map;
     return () => { map.remove(); mapRef.current = null; };
   }, []);
@@ -89,12 +145,28 @@ export default function MapWorkspace() {
     const map = mapRef.current;
     if (!map) return;
     map.setStyle(basemaps[basemap].style);
-    map.once('style.load', () => applyBasemapState(map));
+    map.once('style.load', () => {
+      applyBasemapState(
+        map,
+        basemapStateRef.current.basemapVisible,
+        basemapStateRef.current.opacity,
+      );
+      syncRasterLayers(map, rasterLayersRef.current, rasterLayerIdsRef.current);
+    });
   }, [basemap]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (map?.isStyleLoaded()) applyBasemapState(map);
+    if (map?.isStyleLoaded()) {
+      syncRasterLayers(map, rasterLayers, rasterLayerIdsRef.current);
+    }
+  }, [rasterLayers]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map?.isStyleLoaded()) {
+      applyBasemapState(map, basemapVisible, opacity);
+    }
   }, [basemapVisible, opacity]);
 
   return (
@@ -163,7 +235,35 @@ export default function MapWorkspace() {
             />
             <Box sx={{ mt: 1.25, pt: 1.25, borderTop: '1px solid', borderColor: 'divider' }}>
               <Typography variant="caption" color="text.secondary">DATA OVERLAY</Typography>
-              <Typography variant="body2" sx={{ mt: 0.5 }}>No active dataset</Typography>
+              {rasterLayers.length === 0 ? (
+                <Typography variant="body2" sx={{ mt: 0.5 }}>No active openEO tile services</Typography>
+              ) : (
+                <Stack spacing={0.75} sx={{ mt: 0.75 }}>
+                  {rasterLayers.map((layer) => (
+                    <Stack key={layer.id} direction="row" spacing={0.5} alignItems="center">
+                      <IconButton
+                        size="small"
+                        aria-label={`${layer.visible ? 'Hide' : 'Show'} ${layer.name}`}
+                        onClick={() => onToggleRasterLayer?.(layer.id)}
+                        sx={{ color: layer.visible ? 'secondary.main' : 'text.disabled' }}
+                      >
+                        <Layers3 size={15} />
+                      </IconButton>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography variant="body2" noWrap>{layer.name}</Typography>
+                        <Typography variant="caption" color="text.secondary">openEO · XYZ raster</Typography>
+                      </Box>
+                      <IconButton
+                        size="small"
+                        aria-label={`Remove ${layer.name}`}
+                        onClick={() => onRemoveRasterLayer?.(layer.id)}
+                      >
+                        <X size={14} />
+                      </IconButton>
+                    </Stack>
+                  ))}
+                </Stack>
+              )}
             </Box>
           </Paper>
         )}
